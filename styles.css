@@ -1192,6 +1192,19 @@ textarea.form-control {
   color: var(--ink-muted);
 }
 
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.form-result-help {
+  margin: 0 0 0.7rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
 .form-result {
   margin-top: 1.15rem;
   padding: 1.1rem 1.15rem;

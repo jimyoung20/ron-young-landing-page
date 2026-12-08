@@ -21,6 +21,7 @@
     region: "KY",
     country: "United States",
     linkedinUrl: "https://www.linkedin.com/in/ron-young-seeknow/",
+    messengerUrl: "https://m.me/ron.young.754",
     companyUrl: "https://seeknow.com/",
     websiteUrl: "https://ron-young.me",
     publicEmail: ""
@@ -235,7 +236,52 @@
   const errorMessage = document.getElementById("error-message");
 
   const resultBox = document.getElementById("form-result");
+  const resultHeading = document.getElementById("form-result-heading");
+  const resultHelp = document.getElementById("form-result-help");
   const resultPreview = document.getElementById("form-result-preview");
+
+  /* Where a finished note can be taken. The page never sends it: the visitor
+     pastes it into LinkedIn or Messenger and sends it from their own account. */
+  const CHANNELS = {
+    linkedin: {
+      url: CONTACT_CONFIG.linkedinUrl,
+      help: "LinkedIn is opening in a new tab. On Ron's profile choose Message, or Connect and then Add a note, and paste your note there. LinkedIn keeps connection notes short, so trim it if needed."
+    },
+    messenger: {
+      url: CONTACT_CONFIG.messengerUrl,
+      help: "Messenger is opening in a new tab. Paste your note into the chat with Ron and send it."
+    }
+  };
+
+  /* Copies synchronously, so it finishes before the new tab takes focus. */
+  function copyTextSync(text) {
+    const temp = document.createElement("textarea");
+    temp.value = text;
+    temp.setAttribute("readonly", "");
+    temp.style.position = "fixed";
+    temp.style.opacity = "0";
+    document.body.appendChild(temp);
+    temp.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (err) {
+      ok = false;
+    }
+    document.body.removeChild(temp);
+    return ok;
+  }
+
+  function showResult(copied, channel) {
+    if (resultHeading) {
+      resultHeading.textContent = copied ? "Your note is copied" : "Your note is ready";
+    }
+    if (resultHelp) {
+      resultHelp.textContent = copied
+        ? channel.help + " If the tab did not open, use the buttons below."
+        : "Your browser did not allow copying. Press Copy again, then open LinkedIn or Messenger and paste your note.";
+    }
+  }
   const copyBtn = document.getElementById("copy-message-btn");
   const copyFeedback = document.getElementById("copy-feedback");
   const sendEmailBtn = document.getElementById("send-email-btn");
@@ -274,10 +320,7 @@
         setFieldError(nameInput, errorName, "");
       }
 
-      if (!email) {
-        setFieldError(emailInput, errorEmail, "Please enter your email address.");
-        firstInvalid = firstInvalid || emailInput;
-      } else if (!isValidEmail(email)) {
+      if (email && !isValidEmail(email)) {
         setFieldError(emailInput, errorEmail, "Please enter a valid email address.");
         firstInvalid = firstInvalid || emailInput;
       } else {
@@ -296,19 +339,37 @@
         return;
       }
 
-      latestFormattedMessage = [
-        "Hi Ron,",
-        "",
-        message,
-        "",
-        "— " + name,
-        "Email: " + email,
-        "Topic: " + topic
-      ].join("\n");
+      const noteLines = ["Hi Ron,", "", message, "", "— " + name];
+      if (email) {
+        noteLines.push("Email: " + email);
+      }
+      noteLines.push("Topic: " + topic);
+      latestFormattedMessage = noteLines.join("\n");
 
       if (resultPreview) {
         resultPreview.textContent = latestFormattedMessage;
       }
+
+      // Which button was pressed: LinkedIn by default, Messenger as the alternative.
+      const submitter = event.submitter;
+      const channelKey =
+        submitter && submitter.getAttribute("data-channel") === "messenger" ? "messenger" : "linkedin";
+      const channel = CHANNELS[channelKey];
+
+      // Copy first, then open the destination while still inside the click.
+      let copied = copyTextSync(latestFormattedMessage);
+      if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(latestFormattedMessage)
+          .then(function () {
+            showResult(true, channel);
+          })
+          .catch(function () {
+            // Leave the "ready" state; the Copy again button is still available.
+          });
+      }
+      showResult(copied, channel);
+      window.open(channel.url, "_blank", "noopener,noreferrer");
 
       if (sendEmailBtn && CONTACT_CONFIG.publicEmail) {
         const subject = encodeURIComponent("Introduction: " + topic + " (" + name + ")");
@@ -348,19 +409,8 @@
   }
 
   function fallbackCopy(text, onDone) {
-    const temp = document.createElement("textarea");
-    temp.value = text;
-    temp.setAttribute("readonly", "");
-    temp.style.position = "fixed";
-    temp.style.opacity = "0";
-    document.body.appendChild(temp);
-    temp.select();
-    try {
-      document.execCommand("copy");
+    if (copyTextSync(text)) {
       onDone();
-    } catch (err) {
-      // Ignore if clipboard blocked
     }
-    document.body.removeChild(temp);
   }
 })();
