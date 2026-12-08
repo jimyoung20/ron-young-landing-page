@@ -526,7 +526,7 @@
           <div class="contact-form-card reveal">
             <h3 class="contact-form-title">Send a note</h3>
             <p class="contact-form-sub">
-              Write a quick introduction below. One click copies your note and opens LinkedIn or Messenger, where you paste it and send it to Ron yourself.
+              Draft a quick introduction below—works completely offline and prepares a clean note ready to copy into LinkedIn or your email client.
             </p>
 
             <form id="contact-form" novalidate>
@@ -545,14 +545,15 @@
                 </div>
 
                 <div class="form-field">
-                  <label for="contact-email">Your email (optional)</label>
+                  <label for="contact-email">Your email</label>
                   <input
                     id="contact-email"
                     class="form-control"
                     name="email"
                     type="email"
                     autocomplete="email"
-                    placeholder="alex@company.com">
+                    placeholder="alex@company.com"
+                    required>
                   <span id="error-email" class="field-error" role="alert"></span>
                 </div>
               </div>
@@ -581,27 +582,20 @@
               </div>
 
               <p class="privacy-note">
-                Privacy note: This page does not send or store your note. It is copied to your clipboard, and you send it yourself on LinkedIn or Messenger.
+                Privacy note: This static page does not store or track your submission. Your message stays in your browser until you choose to send it via LinkedIn or email.
               </p>
 
-              <div class="form-actions">
-                <button id="contact-submit" class="btn btn--primary" type="submit" data-channel="linkedin">
-                  Copy note and open LinkedIn
-                </button>
-                <button id="contact-messenger" class="btn btn--secondary" type="submit" data-channel="messenger">
-                  Send on Messenger
-                </button>
-              </div>
+              <button id="contact-submit" class="btn btn--primary" type="submit">
+                Prepare message
+              </button>
             </form>
 
             <div id="form-result" class="form-result" aria-live="polite" hidden>
-              <p id="form-result-heading" class="form-result-heading">Your note is copied</p>
-              <p id="form-result-help" class="form-result-help"></p>
+              <p class="form-result-heading">Your introduction is ready to send</p>
               <pre id="form-result-preview" class="form-result-preview"></pre>
               <div class="form-result-actions">
-                <button id="copy-message-btn" class="btn btn--primary btn--sm" type="button">Copy again</button>
-                <a id="send-linkedin-btn" class="btn btn--secondary btn--sm" href="https://www.linkedin.com/in/ron-young-seeknow/" target="_blank" rel="noopener noreferrer">Open LinkedIn</a>
-                <a id="send-messenger-btn" class="btn btn--secondary btn--sm" href="https://m.me/ron.young.754" target="_blank" rel="noopener noreferrer">Open Messenger</a>
+                <button id="copy-message-btn" class="btn btn--primary btn--sm" type="button">Copy message</button>
+                <a id="send-linkedin-btn" class="btn btn--secondary btn--sm" href="https://www.linkedin.com/in/ron-young-seeknow/" target="_blank" rel="noopener noreferrer">Open LinkedIn profile</a>
                 <a id="send-email-btn" class="btn btn--secondary btn--sm" href="#" hidden>Open in email app</a>
               </div>
               <p id="copy-feedback" class="sr-only" aria-live="polite"></p>
